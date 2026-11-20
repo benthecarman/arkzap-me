@@ -33,7 +33,7 @@
               ];
             };
 
-            cargoHash = "sha256-dcPFTMx80oAbrDLggbXwnjbVjRg+cVh9MOXrs8J2k3U=";
+            cargoHash = "sha256-z01XeVkjXdJp4/k2o+ioBqkE3c0+BVMg7iqbNlICCpI=";
 
             nativeBuildInputs = [
               pkgs.pkg-config
@@ -46,7 +46,7 @@
 
             # bark-rest's build script otherwise tries to inspect a .git directory,
             # which is intentionally absent from Nix's vendored Cargo sources.
-            GIT_HASH = "959a489ff4934b181783b41c7d3ee68d85b95cbf";
+            GIT_HASH = "c84367fecb63dc122125dcb685ab86475698124a";
 
             meta = {
               description = "LNURL server for Bark and Arkade";

@@ -429,7 +429,7 @@ fn apply_invoice_receive_status(
     if let Some(preimage) = revealed_preimage(receive) {
         info!(
             "Barkd receive ready to claim for invoice {} payment_hash={} \
-             state={} settled_at={:?}",
+             state={:?} settled_at={:?}",
             invoice.id, payment_hash, receive.state, receive.settled_at
         );
 
@@ -503,7 +503,7 @@ async fn claim_custom_address_invoice_if_paid(
     };
 
     info!(
-        "Custom address invoice {} Lightning receive status payment_hash={} state={} settled_at={:?}",
+        "Custom address invoice {} Lightning receive status payment_hash={} state={:?} settled_at={:?}",
         invoice.id,
         payment_hash,
         receive.state,

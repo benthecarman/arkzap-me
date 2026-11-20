@@ -3,7 +3,8 @@ use ark::bitcoin::secp256k1::schnorr;
 use bark_rest_client::apis::configuration::Configuration;
 use bark_rest_client::apis::{history_api, lightning_api, wallet_api};
 use bark_rest_client::models::{
-    LightningInvoiceForAddressRequest, LightningReceiveInfo, PaymentMethod,
+    LightningInvoiceForAddressRequest, LightningReceiveInfo, LightningReceiveStateKind,
+    PaymentMethod,
 };
 use lightning_invoice::Bolt11Invoice;
 use log::info;
@@ -18,16 +19,20 @@ pub struct ArkPayment {
 }
 
 pub fn revealed_preimage(receive: &LightningReceiveInfo) -> Option<&ark::lightning::Preimage> {
-    match receive.state.as_str() {
-        "preimage-revealed" | "delivering" | "settled" => receive.payment_preimage.as_ref(),
-        _ => None,
+    match receive.state {
+        LightningReceiveStateKind::PreimageRevealed
+        | LightningReceiveStateKind::Delivering
+        | LightningReceiveStateKind::Settled => receive.payment_preimage.as_ref(),
+        LightningReceiveStateKind::AwaitingPayment
+        | LightningReceiveStateKind::HtlcsReady
+        | LightningReceiveStateKind::Other => None,
     }
 }
 
 /// Invoice expiry limits payment initiation, not completion of an accepted payment.
 /// Keep unknown states pending so a new Bark state cannot cancel a payment in progress.
 pub fn receive_allows_expiry(receive: &LightningReceiveInfo) -> bool {
-    receive.state == "awaiting-payment"
+    receive.state == LightningReceiveStateKind::AwaitingPayment
 }
 
 #[derive(Clone)]
@@ -70,6 +75,7 @@ impl BarkdClient {
                 amount_sat,
                 address: address.clone(),
                 description,
+                expiry_secs: None,
             },
         )
         .await
@@ -129,7 +135,7 @@ impl BarkdClient {
         match lightning_api::get_receive_status(&self.config, identifier).await {
             Ok(status) => {
                 info!(
-                    "Received barkd receive status identifier={} state={} settled_at={:?}",
+                    "Received barkd receive status identifier={} state={:?} settled_at={:?}",
                     identifier, status.state, status.settled_at
                 );
                 Ok(Some(status))
